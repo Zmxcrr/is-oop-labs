@@ -1,24 +1,24 @@
 using Itmo.ObjectOrientedProgramming.Lab1.Interfaces;
 using Itmo.ObjectOrientedProgramming.Lab1.Models;
-using Itmo.ObjectOrientedProgramming.Lab1.Services;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1.Sections;
 
 public class PoweredMagneticTrack : IRouteSection
 {
-    private double Length { get; }
+    private readonly double? _length;
 
-    private double Force { get; }
+    private readonly double? _force;
 
-    public PoweredMagneticTrack(double length, double force)
+    public PoweredMagneticTrack(double? length, double? force)
     {
-        Length = length;
-        Force = force;
+        _length = length > 0 ? length : null;
+        _force = force;
     }
 
-    public (bool Success, double Time) Travel(Train train, RouteService routeService)
+    public TravelResult Travel(Train train)
     {
-        if (!routeService.ApplyForce(train, Force)) return (false, 0);
-        return routeService.CalculateTravelTime(train, Length);
+        if (_length is null || _force is null) return new TravelResult.Failure("Invalid argument");
+        if (!train.ApplyForce(_force.Value)) return new TravelResult.Failure("Force applied to train more than maximum force");
+        return train.CalculateTravelTime(_length.Value);
     }
 }

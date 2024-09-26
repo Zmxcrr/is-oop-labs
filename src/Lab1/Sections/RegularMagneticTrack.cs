@@ -1,20 +1,20 @@
 using Itmo.ObjectOrientedProgramming.Lab1.Interfaces;
 using Itmo.ObjectOrientedProgramming.Lab1.Models;
-using Itmo.ObjectOrientedProgramming.Lab1.Services;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1.Sections;
 
 public class RegularMagneticTrack : IRouteSection
 {
-    public double Length { get; }
+    private readonly double? _length;
 
-    public RegularMagneticTrack(double length)
+    public RegularMagneticTrack(double? length)
     {
-        Length = length;
+        _length = length > 0 ? length : null;
     }
 
-    public (bool Success, double Time) Travel(Train train, RouteService routeService)
+    public TravelResult Travel(Train train)
     {
-        return routeService.CalculateTravelTime(train, Length);
+        if (_length is null) return new TravelResult.Failure("Invalid length");
+        return train.CalculateTravelTime(_length.Value);
     }
 }

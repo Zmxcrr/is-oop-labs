@@ -1,25 +1,25 @@
 using Itmo.ObjectOrientedProgramming.Lab1.Interfaces;
 using Itmo.ObjectOrientedProgramming.Lab1.Models;
-using Itmo.ObjectOrientedProgramming.Lab1.Services;
 
 namespace Itmo.ObjectOrientedProgramming.Lab1.Sections;
 
 public class Station : IRouteSection
 {
-    private double MaxAllowedSpeed { get; }
+    private readonly double? _maxAllowedSpeed;
 
-    private double BoardingTime { get; }
+    private readonly double? _boardingTime;
 
-    public Station(double boardingTime, double maxAllowedSpeed)
+    public Station(double? boardingTime, double? maxAllowedSpeed)
     {
-        BoardingTime = boardingTime;
-        MaxAllowedSpeed = maxAllowedSpeed;
+        _boardingTime = boardingTime > 0 ? boardingTime : null;
+        _maxAllowedSpeed = maxAllowedSpeed;
     }
 
-    public (bool Success, double Time) Travel(Train train, RouteService routeService)
+    public TravelResult Travel(Train train)
     {
-        if (train.Speed > MaxAllowedSpeed) return (false, 0);
+        if (_boardingTime is null || _maxAllowedSpeed is null) return new TravelResult.Failure("Invalid argument");
+        if (train.Speed > _maxAllowedSpeed) return new TravelResult.Failure("Speed is more than max allowed");
 
-        return (true, BoardingTime);
+        return new TravelResult.Success(_boardingTime.Value);
     }
 }
