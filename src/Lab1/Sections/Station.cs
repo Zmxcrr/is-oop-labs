@@ -5,21 +5,20 @@ namespace Itmo.ObjectOrientedProgramming.Lab1.Sections;
 
 public class Station : IRouteSection
 {
-    private readonly double? _maxAllowedSpeed;
+    private readonly MaxAllowedSpeed _maxAllowedSpeed;
 
-    private readonly double? _boardingTime;
+    private readonly Time _boardingTime;
 
-    public Station(double? boardingTime, double? maxAllowedSpeed)
+    public Station(Time boardingTime, MaxAllowedSpeed maxAllowedSpeed)
     {
-        _boardingTime = boardingTime > 0 ? boardingTime : null;
+        _boardingTime = boardingTime;
         _maxAllowedSpeed = maxAllowedSpeed;
     }
 
-    public TravelResult Travel(Train train)
+    public SectionResult Travel(Train train)
     {
-        if (_boardingTime is null || _maxAllowedSpeed is null) return new TravelResult.Failure("Invalid argument");
-        if (train.Speed > _maxAllowedSpeed) return new TravelResult.Failure("Speed is more than max allowed");
-
-        return new TravelResult.Success(_boardingTime.Value);
+        return train.Speed > _maxAllowedSpeed.Value
+            ? new SectionResult.Failure("Speed is more than max allowed")
+            : new SectionResult.Success(_boardingTime.Value);
     }
 }

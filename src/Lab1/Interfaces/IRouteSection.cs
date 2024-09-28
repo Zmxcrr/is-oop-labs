@@ -4,5 +4,5 @@ namespace Itmo.ObjectOrientedProgramming.Lab1.Interfaces;
 
 public interface IRouteSection
 {
-    public TravelResult Travel(Train train);
+    public SectionResult Travel(Train train);
 }

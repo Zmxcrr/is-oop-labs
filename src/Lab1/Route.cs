@@ -5,43 +5,34 @@ namespace Itmo.ObjectOrientedProgramming.Lab1;
 
 public class Route
 {
-    private IList<IRouteSection> Sections { get; }
+    private readonly IList<IRouteSection> _sections;
 
-    private readonly double? _endSpeedLimit;
+    private readonly MaxAllowedSpeed _maxAllowedSpeed;
 
-    public Route(double? endSpeedLimit, IList<IRouteSection> sections)
+    public Route(MaxAllowedSpeed maxAllowedSpeed, IList<IRouteSection> sections)
     {
-        _endSpeedLimit = endSpeedLimit;
-        Sections = sections;
+        _maxAllowedSpeed = maxAllowedSpeed;
+        _sections = sections;
     }
 
-    public TravelResult Travel(Train train)
+    public RouteResult Travel(Train train)
     {
-        if (_endSpeedLimit is null) return new TravelResult.Failure("Invalid endSpeedLimit");
-        if (train.IsNullable())
-        {
-            return new TravelResult.Failure("Invalid train parameters");
-        }
-
         double totalTime = 0;
-        foreach (IRouteSection section in Sections)
+        foreach (IRouteSection section in _sections)
         {
-            TravelResult sectionResult = section.Travel(train);
-            if (sectionResult is TravelResult.Success success)
+            SectionResult sectionResult = section.Travel(train);
+            if (sectionResult is SectionResult.Success success)
             {
                 totalTime += success.Time;
             }
-            else if (sectionResult is TravelResult.Failure failure)
+            else if (sectionResult is SectionResult.Failure failure)
             {
-                return new TravelResult.Failure("Can't finish this route: " + failure.Message);
+                return new RouteResult.Failure("Can't finish this route: " + failure.Message);
             }
         }
 
-        if (train.Speed > _endSpeedLimit)
-        {
-            return new TravelResult.Failure("Can't finish this route: Speed exceeds end speed limit");
-        }
-
-        return new TravelResult.Success(totalTime);
+        return train.Speed > _maxAllowedSpeed.Value
+            ? new RouteResult.Failure("Can't finish this route: Speed exceeds end speed limit")
+            : new RouteResult.Success(totalTime);
     }
 }

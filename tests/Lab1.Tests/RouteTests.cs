@@ -14,14 +14,14 @@ public class RouteTests
         Train train = CreateTestTrain();
         var sections = new List<IRouteSection>
         {
-            new PoweredMagneticTrack(1000, 400),
-            new RegularMagneticTrack(500),
+            CreateTestPoweredMagneticTrack(1000, 400),
+            CreateTestRegularMagneticTrack(500),
         };
-        var route = new Route(50, sections);
+        Route route = CreateTestRoute(50, sections);
 
-        TravelResult result = route.Travel(train);
+        RouteResult result = route.Travel(train);
 
-        Assert.IsType<TravelResult.Success>(result);
+        Assert.IsType<RouteResult.Success>(result);
     }
 
     [Fact]
@@ -30,14 +30,14 @@ public class RouteTests
         Train train = CreateTestTrain();
         var sections = new List<IRouteSection>
         {
-            new PoweredMagneticTrack(1000, 750),
-            new RegularMagneticTrack(500),
+            CreateTestPoweredMagneticTrack(1000, 750),
+            CreateTestRegularMagneticTrack(500),
         };
-        var route = new Route(20, sections);
+        Route route = CreateTestRoute(20, sections);
 
-        TravelResult result = route.Travel(train);
+        RouteResult result = route.Travel(train);
 
-        Assert.IsType<TravelResult.Failure>(result);
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
@@ -47,16 +47,16 @@ public class RouteTests
 
         var sections = new List<IRouteSection>
         {
-            new PoweredMagneticTrack(1000, 400),
-            new RegularMagneticTrack(500),
-            new Station(5, 50),
-            new RegularMagneticTrack(500),
+            CreateTestPoweredMagneticTrack(1000, 400),
+            CreateTestRegularMagneticTrack(500),
+            CreateTestStation(5, 50),
+            CreateTestRegularMagneticTrack(500),
         };
-        var route = new Route(50, sections);
+        Route route = CreateTestRoute(50, sections);
 
-        TravelResult result = route.Travel(train);
+        RouteResult result = route.Travel(train);
 
-        Assert.IsType<TravelResult.Success>(result);
+        Assert.IsType<RouteResult.Success>(result);
     }
 
     [Fact]
@@ -65,15 +65,15 @@ public class RouteTests
         Train train = CreateTestTrain();
         var sections = new List<IRouteSection>
         {
-            new PoweredMagneticTrack(2000, 700),
-            new Station(5, 50),
-            new RegularMagneticTrack(500),
+            CreateTestPoweredMagneticTrack(2000, 700),
+            CreateTestStation(5, 50),
+            CreateTestRegularMagneticTrack(500),
         };
-        var route = new Route(100, sections);
+        Route route = CreateTestRoute(100, sections);
 
-        TravelResult result = route.Travel(train);
+        RouteResult result = route.Travel(train);
 
-        Assert.IsType<TravelResult.Failure>(result);
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
@@ -82,16 +82,16 @@ public class RouteTests
         Train train = CreateTestTrain();
         var sections = new List<IRouteSection>
         {
-            new PoweredMagneticTrack(1000, 700),
-            new RegularMagneticTrack(500),
-            new Station(5, 700),
-            new RegularMagneticTrack(500),
+            CreateTestPoweredMagneticTrack(1000, 700),
+            CreateTestRegularMagneticTrack(500),
+            CreateTestStation(5, 700),
+            CreateTestRegularMagneticTrack(500),
         };
-        var route = new Route(50, sections);
+        Route route = CreateTestRoute(50, sections);
 
-        TravelResult result = route.Travel(train);
+        RouteResult result = route.Travel(train);
 
-        Assert.IsType<TravelResult.Failure>(result);
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
@@ -100,20 +100,20 @@ public class RouteTests
         Train train = CreateTestTrain();
         var sections = new List<IRouteSection>
         {
-            new PoweredMagneticTrack(1000, 600),
-            new RegularMagneticTrack(500),
-            new PoweredMagneticTrack(1000, -300),
-            new Station(5, 50),
-            new RegularMagneticTrack(500),
-            new PoweredMagneticTrack(1000, 600),
-            new RegularMagneticTrack(500),
-            new PoweredMagneticTrack(1000, -600),
+            CreateTestPoweredMagneticTrack(1000, 600),
+            CreateTestRegularMagneticTrack(500),
+            CreateTestPoweredMagneticTrack(1000, -300),
+            CreateTestStation(5, 50),
+            CreateTestRegularMagneticTrack(500),
+            CreateTestPoweredMagneticTrack(1000, 600),
+            CreateTestRegularMagneticTrack(500),
+            CreateTestPoweredMagneticTrack(1000, -600),
         };
-        var route = new Route(50, sections);
+        Route route = CreateTestRoute(50, sections);
 
-        TravelResult result = route.Travel(train);
+        RouteResult result = route.Travel(train);
 
-        Assert.IsType<TravelResult.Success>(result);
+        Assert.IsType<RouteResult.Success>(result);
     }
 
     [Fact]
@@ -122,32 +122,53 @@ public class RouteTests
         Train train = CreateTestTrain();
         var sections = new List<IRouteSection>
         {
-            new RegularMagneticTrack(500),
+            CreateTestRegularMagneticTrack(500),
         };
-        var route = new Route(50, sections);
+        Route route = CreateTestRoute(50, sections);
 
-        TravelResult result = route.Travel(train);
+        RouteResult result = route.Travel(train);
 
-        Assert.IsType<TravelResult.Failure>(result);
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
     [Fact]
     public void Travel_PoweredTracksWithOppositeForces_Failure()
     {
         Train train = CreateTestTrain();
-        double length = 500;
-        double force = 200;
         var sections = new List<IRouteSection>
         {
-            new PoweredMagneticTrack(length, force),
-            new PoweredMagneticTrack(length, -2 * force),
+            CreateTestPoweredMagneticTrack(500, 200),
+            CreateTestPoweredMagneticTrack(500, -400),
         };
-        var route = new Route(50, sections);
+        Route route = CreateTestRoute(50, sections);
 
-        TravelResult result = route.Travel(train);
+        RouteResult result = route.Travel(train);
 
-        Assert.IsType<TravelResult.Failure>(result);
+        Assert.IsType<RouteResult.Failure>(result);
     }
 
-    private Train CreateTestTrain() => new Train(1000, 800, 0.1);
+    private Station CreateTestStation(double boardingTime, double maxAllowedSpeed)
+    {
+        return new Station(new Time(boardingTime), new MaxAllowedSpeed(maxAllowedSpeed));
+    }
+
+    private PoweredMagneticTrack CreateTestPoweredMagneticTrack(double length, double force)
+    {
+        return new PoweredMagneticTrack(new Length(length), force);
+    }
+
+    private RegularMagneticTrack CreateTestRegularMagneticTrack(double length)
+    {
+        return new RegularMagneticTrack(new Length(length));
+    }
+
+    private Route CreateTestRoute(double maxAllowedSpeed, IList<IRouteSection> sections)
+    {
+        return new Route(new MaxAllowedSpeed(maxAllowedSpeed), sections);
+    }
+
+    private Train CreateTestTrain()
+    {
+        return new Train(new Mass(1000), new MaxForce(800), new Time(0.1));
+    }
 }

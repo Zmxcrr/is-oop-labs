@@ -5,20 +5,20 @@ namespace Itmo.ObjectOrientedProgramming.Lab1.Sections;
 
 public class PoweredMagneticTrack : IRouteSection
 {
-    private readonly double? _length;
+    private readonly Length _length;
 
-    private readonly double? _force;
+    private readonly double _force;
 
-    public PoweredMagneticTrack(double? length, double? force)
+    public PoweredMagneticTrack(Length length, double force)
     {
-        _length = length > 0 ? length : null;
+        _length = length;
         _force = force;
     }
 
-    public TravelResult Travel(Train train)
+    public SectionResult Travel(Train train)
     {
-        if (_length is null || _force is null) return new TravelResult.Failure("Invalid argument");
-        if (!train.ApplyForce(_force.Value)) return new TravelResult.Failure("Force applied to train more than maximum force");
-        return train.CalculateTravelTime(_length.Value);
+        return !train.ApplyForce(_force)
+            ? new SectionResult.Failure("Force applied to train more than maximum force")
+            : train.CalculateTravelTime(_length.Value);
     }
 }

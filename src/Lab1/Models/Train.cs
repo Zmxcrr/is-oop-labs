@@ -2,57 +2,50 @@ namespace Itmo.ObjectOrientedProgramming.Lab1.Models;
 
 public class Train
 {
-    public double Speed { get; private set; } = 0;
+    private readonly Mass _mass;
 
-    private double Acceleration { get; set; } = 0;
+    private readonly MaxForce _maxForce;
 
-    private readonly double? _mass;
+    private readonly Time _precision;
 
-    private readonly double? _maxForce;
+    private double _acceleration;
 
-    private readonly double? _precision;
-
-    public bool IsNullable()
+    public Train(Mass mass, MaxForce maxForce, Time precision)
     {
-        return _mass is null || _maxForce is null || _precision is null;
-    }
-
-    public Train(double? mass, double maxForce, double? precision)
-    {
-        _mass = mass > 0 ? mass : null;
+        _acceleration = 0;
+        _mass = mass;
         _maxForce = maxForce;
-        _precision = precision > 0 ? precision : null;
+        _precision = precision;
+        Speed = 0;
     }
+
+    public double Speed { get; private set; }
 
     public bool ApplyForce(double force)
     {
-        if (_maxForce is null || Math.Abs(force) > _maxForce) return false;
-        if (_mass is null) return false;
+        if (Math.Abs(force) > _maxForce.Value) return false;
 
-        Acceleration = force / _mass.Value;
+        _acceleration = force / _mass.Value;
         return true;
     }
 
-    public TravelResult CalculateTravelTime(double distance)
+    public SectionResult CalculateTravelTime(double distance)
     {
-        if (_mass is null || _maxForce is null || _precision is null)
-            return new TravelResult.Failure("Invalid train parameters");
-
         double time = 0;
 
         while (distance > 0)
         {
-            double newSpeed = Speed + (Acceleration * _precision.Value);
-            if (newSpeed < 0) return new TravelResult.Failure("Speed must be greater than zero");
+            double newSpeed = Speed + (_acceleration * _precision.Value);
+            if (newSpeed < 0) return new SectionResult.Failure("Speed must be greater than zero");
 
             double travelDistance = newSpeed * _precision.Value;
             distance -= travelDistance;
             time += _precision.Value;
             Speed = newSpeed;
 
-            if (Speed == 0 && Acceleration == 0) return new TravelResult.Failure("Speed must be greater than zero");
+            if (Speed == 0 && _acceleration == 0) return new SectionResult.Failure("Speed must be greater than zero");
         }
 
-        return new TravelResult.Success(time);
+        return new SectionResult.Success(time);
     }
 }
