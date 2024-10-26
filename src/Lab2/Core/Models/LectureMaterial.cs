@@ -8,13 +8,13 @@ public class LectureMaterial : IAuthorable<LectureMaterial>, IIdentifiable
 
     public Guid Id { get; }
 
-    internal Guid? BasedOnId { get; set; }
+    internal Guid? BasedOnId { get; private set; }
 
-    private string Name { get; set; }
+    private string _name;
 
-    private string ShortDescription { get; set; }
+    private string _shortDescription;
 
-    private string Content { get; set; }
+    private string _content;
 
     private LectureMaterial(
         User author,
@@ -25,9 +25,9 @@ public class LectureMaterial : IAuthorable<LectureMaterial>, IIdentifiable
     {
         Id = Guid.NewGuid();
         Author = author;
-        Name = name;
-        ShortDescription = shortDescription;
-        Content = content;
+        _name = name;
+        _shortDescription = shortDescription;
+        _content = content;
         BasedOnId = basedOnId;
     }
 
@@ -40,9 +40,9 @@ public class LectureMaterial : IAuthorable<LectureMaterial>, IIdentifiable
             return;
         }
 
-        Name = modifiedObject.Name;
-        ShortDescription = modifiedObject.ShortDescription;
-        Content = modifiedObject.Content;
+        _name = modifiedObject._name;
+        _shortDescription = modifiedObject._shortDescription;
+        _content = modifiedObject._content;
         BasedOnId = modifiedObject.BasedOnId;
     }
 
@@ -84,9 +84,9 @@ public class LectureMaterial : IAuthorable<LectureMaterial>, IIdentifiable
 
         public LectureMaterialBuilder BasedOn(LectureMaterial other)
         {
-            _name = other.Name;
-            _shortDescription = other.ShortDescription;
-            _content = other.Content;
+            _name = other._name;
+            _shortDescription = other._shortDescription;
+            _content = other._content;
             _basedOnId = other.Id;
             return this;
         }
