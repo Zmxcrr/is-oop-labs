@@ -10,19 +10,19 @@ public class Subject : IAuthorable<Subject>, IIdentifiable
 
     public Guid Id { get; }
 
-    private string Name { get; set; }
+    private readonly IList<LaboratoryWork> _laboratoryWorks;
 
-    private IList<LaboratoryWork> LaboratoryWorks { get; }
+    private string _name;
 
-    private IList<LectureMaterial> LectureMaterials { get; set; }
+    private IList<LectureMaterial> _lectureMaterials;
 
-    private CreditFormat CreditFormat { get; set; }
+    private CreditFormat _creditFormat;
 
-    private int ExamPoints { get; set; }
+    private int _examPoints;
 
-    private int MinimumCreditPoints { get; set; }
+    private int _minimumCreditPoints;
 
-    private Guid? BasedOnId { get; set; }
+    private Guid? _basedOnId;
 
     private Subject(
         User author,
@@ -36,13 +36,13 @@ public class Subject : IAuthorable<Subject>, IIdentifiable
     {
         Id = Guid.NewGuid();
         Author = author;
-        Name = name;
-        LaboratoryWorks = laboratoryWorks;
-        LectureMaterials = lectureMaterials;
-        CreditFormat = creditFormat;
-        ExamPoints = examPoints;
-        MinimumCreditPoints = minimumCreditPoints;
-        BasedOnId = basedOnId;
+        _name = name;
+        _laboratoryWorks = laboratoryWorks;
+        _lectureMaterials = lectureMaterials;
+        _creditFormat = creditFormat;
+        _examPoints = examPoints;
+        _minimumCreditPoints = minimumCreditPoints;
+        _basedOnId = basedOnId;
     }
 
     public void Modify(Subject modifiedObject)
@@ -54,12 +54,12 @@ public class Subject : IAuthorable<Subject>, IIdentifiable
             return;
         }
 
-        Name = modifiedObject.Name;
-        LectureMaterials = modifiedObject.LectureMaterials;
-        CreditFormat = modifiedObject.CreditFormat;
-        ExamPoints = modifiedObject.ExamPoints;
-        MinimumCreditPoints = modifiedObject.MinimumCreditPoints;
-        BasedOnId = modifiedObject.BasedOnId;
+        _name = modifiedObject._name;
+        _lectureMaterials = modifiedObject._lectureMaterials;
+        _creditFormat = modifiedObject._creditFormat;
+        _examPoints = modifiedObject._examPoints;
+        _minimumCreditPoints = modifiedObject._minimumCreditPoints;
+        _basedOnId = modifiedObject._basedOnId;
     }
 
     public class SubjectBuilder : IBuilder<Subject>
@@ -142,12 +142,12 @@ public class Subject : IAuthorable<Subject>, IIdentifiable
 
         public SubjectBuilder BasedOn(Subject other)
         {
-            _name = other.Name;
-            _laboratoryWorks = other.LaboratoryWorks.ToList();
-            _lectureMaterials = other.LectureMaterials.ToList();
-            _creditFormat = other.CreditFormat;
-            _examPoints = other.ExamPoints;
-            _minimumCreditPoints = other.MinimumCreditPoints;
+            _name = other._name;
+            _laboratoryWorks = other._laboratoryWorks.ToList();
+            _lectureMaterials = other._lectureMaterials.ToList();
+            _creditFormat = other._creditFormat;
+            _examPoints = other._examPoints;
+            _minimumCreditPoints = other._minimumCreditPoints;
             _basedOnId = other.Id;
             return this;
         }

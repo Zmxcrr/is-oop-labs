@@ -8,16 +8,16 @@ public class EducationalProgram : IAuthorable<EducationalProgram>, IIdentifiable
 
     public Guid Id { get; }
 
-    private string Name { get; set; }
+    private readonly Dictionary<int, List<Subject>> _subjectsBySemester;
 
-    private Dictionary<int, List<Subject>> SubjectsBySemester { get; set; }
+    private string _name;
 
     private EducationalProgram(User? author, string name, Dictionary<int, List<Subject>> subjectsBySemester)
     {
         Id = Guid.NewGuid();
         Author = author;
-        Name = name;
-        SubjectsBySemester = subjectsBySemester;
+        _name = name;
+        _subjectsBySemester = subjectsBySemester;
     }
 
     public void Modify(EducationalProgram modifiedObject)
@@ -29,12 +29,12 @@ public class EducationalProgram : IAuthorable<EducationalProgram>, IIdentifiable
             return;
         }
 
-        Name = modifiedObject.Name;
+        _name = modifiedObject._name;
         Author = modifiedObject.Author;
-        SubjectsBySemester.Clear();
-        foreach (KeyValuePair<int, List<Subject>> kvp in modifiedObject.SubjectsBySemester)
+        _subjectsBySemester.Clear();
+        foreach (KeyValuePair<int, List<Subject>> kvp in modifiedObject._subjectsBySemester)
         {
-            SubjectsBySemester[kvp.Key] = new List<Subject>(kvp.Value);
+            _subjectsBySemester[kvp.Key] = new List<Subject>(kvp.Value);
         }
     }
 

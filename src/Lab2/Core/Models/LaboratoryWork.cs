@@ -10,13 +10,13 @@ public class LaboratoryWork : IAuthorable<LaboratoryWork>, IIdentifiable
 
     public int Points { get; }
 
-    private string Name { get; set; }
+    private string _name;
 
-    private string Description { get; set; }
+    private string _description;
 
-    private string EvaluationCriteria { get;  set; }
+    private string _evaluationCriteria;
 
-    private Guid? BasedOnId { get; set; }
+    private Guid? _basedOnId;
 
     private LaboratoryWork(
         User author,
@@ -28,11 +28,11 @@ public class LaboratoryWork : IAuthorable<LaboratoryWork>, IIdentifiable
     {
         Id = Guid.NewGuid();
         Author = author;
-        Name = name;
-        Description = description;
-        EvaluationCriteria = evaluationCriteria;
+        _name = name;
+        _description = description;
+        _evaluationCriteria = evaluationCriteria;
         Points = points;
-        BasedOnId = basedOnId;
+        _basedOnId = basedOnId;
     }
 
     public void Modify(LaboratoryWork modifiedObject)
@@ -44,10 +44,10 @@ public class LaboratoryWork : IAuthorable<LaboratoryWork>, IIdentifiable
             return;
         }
 
-        Name = modifiedObject.Name;
-        Description = modifiedObject.Description;
-        EvaluationCriteria = modifiedObject.EvaluationCriteria;
-        BasedOnId = modifiedObject.BasedOnId;
+        _name = modifiedObject._name;
+        _description = modifiedObject._description;
+        _evaluationCriteria = modifiedObject._evaluationCriteria;
+        _basedOnId = modifiedObject._basedOnId;
     }
 
     public class LaboratoryWorkBuilder : IBuilder<LaboratoryWork>
@@ -96,9 +96,9 @@ public class LaboratoryWork : IAuthorable<LaboratoryWork>, IIdentifiable
 
         public LaboratoryWorkBuilder BasedOn(LaboratoryWork other)
         {
-            _name = other.Name;
-            _description = other.Description;
-            _evaluationCriteria = other.EvaluationCriteria;
+            _name = other._name;
+            _description = other._description;
+            _evaluationCriteria = other._evaluationCriteria;
             _points = other.Points;
             _basedOnId = other.Id;
             return this;
