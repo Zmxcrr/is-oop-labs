@@ -1,5 +1,4 @@
 using Itmo.ObjectOrientedProgramming.Lab2.Core.Interfaces;
-using Itmo.ObjectOrientedProgramming.Lab2.Core.Models;
 
 namespace Itmo.ObjectOrientedProgramming.Lab2.Services;
 
@@ -13,14 +12,14 @@ public class GenericRepository<T> : IService<T>
         _repository = new List<T>();
     }
 
-    public IList<T> GetAll()
+    public IReadOnlyCollection<T> GetAll()
     {
         return _repository;
     }
 
     public GenericRepository(IList<T> repository)
     {
-        this._repository = repository.ToList();
+        _repository = repository.ToList();
     }
 
     public T GetObjectById(Guid id)
@@ -45,10 +44,8 @@ public class GenericRepository<T> : IService<T>
         }
     }
 
-    public T CreateObject(User author, IBuilder<T> createBuilder)
+    public void AddObject(T obj)
     {
-        T entity = createBuilder.Build();
-        _repository.Add(entity);
-        return entity;
+        _repository.Add(obj);
     }
 }

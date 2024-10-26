@@ -1,5 +1,3 @@
-using Itmo.ObjectOrientedProgramming.Lab2.Core.Models;
-
 namespace Itmo.ObjectOrientedProgramming.Lab2.Core.Interfaces;
 
 public interface IService<T>
@@ -11,5 +9,5 @@ public interface IService<T>
 
     void ModifyObjectById(Guid id, IBuilder<T> modifyBuilder);
 
-    T CreateObject(User author, IBuilder<T> createBuilder);
+    void AddObject(T obj);
 }

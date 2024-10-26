@@ -5,10 +5,6 @@ namespace Itmo.ObjectOrientedProgramming.Lab2.Services;
 
 public class RepositoryFactory
 {
-    private static readonly Lazy<RepositoryFactory> _instance = new Lazy<RepositoryFactory>(() => new RepositoryFactory());
-
-    public static RepositoryFactory Instance => _instance.Value;
-
     internal RepositoryFactory() { }
 
     // Subject

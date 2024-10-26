@@ -8,15 +8,15 @@ public class LectureMaterial : IAuthorable<LectureMaterial>, IIdentifiable
 
     public Guid Id { get; }
 
-    internal string Name { get; private set; }
+    internal Guid? BasedOnId { get; set; }
 
-    internal string ShortDescription { get; private set; }
+    private string Name { get; set; }
 
-    internal string Content { get; private set; }
+    private string ShortDescription { get; set; }
 
-    internal Guid? BasedOnId { get; private set; }
+    private string Content { get; set; }
 
-    internal LectureMaterial(
+    private LectureMaterial(
         User author,
         string name,
         string shortDescription,
@@ -44,5 +44,61 @@ public class LectureMaterial : IAuthorable<LectureMaterial>, IIdentifiable
         ShortDescription = modifiedObject.ShortDescription;
         Content = modifiedObject.Content;
         BasedOnId = modifiedObject.BasedOnId;
+    }
+
+    public class LectureMaterialBuilder : IBuilder<LectureMaterial>
+    {
+        private User? _author;
+
+        private string? _name;
+
+        private string? _shortDescription;
+
+        private string? _content;
+
+        private Guid? _basedOnId;
+
+        public LectureMaterialBuilder WithAuthor(User? author)
+        {
+            _author = author;
+            return this;
+        }
+
+        public LectureMaterialBuilder WithName(string? name)
+        {
+            _name = name;
+            return this;
+        }
+
+        public LectureMaterialBuilder WithShortDescription(string? description)
+        {
+            _shortDescription = description;
+            return this;
+        }
+
+        public LectureMaterialBuilder WithContent(string? content)
+        {
+            _content = content;
+            return this;
+        }
+
+        public LectureMaterialBuilder BasedOn(LectureMaterial other)
+        {
+            _name = other.Name;
+            _shortDescription = other.ShortDescription;
+            _content = other.Content;
+            _basedOnId = other.Id;
+            return this;
+        }
+
+        public LectureMaterial Build()
+        {
+            return new LectureMaterial(
+                _author ?? throw new ArgumentNullException(),
+                _name ?? throw new ArgumentNullException(),
+                _shortDescription ?? throw new ArgumentNullException(),
+                _content ?? throw new ArgumentNullException(),
+                _basedOnId);
+        }
     }
 }
