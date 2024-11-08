@@ -4,24 +4,24 @@ namespace Itmo.ObjectOrientedProgramming.Lab3.Models;
 
 public class User
 {
-    private readonly List<ReadableMessage> _messages;
+    private readonly List<UserMessage> _messages;
 
     public User(string name)
     {
         Name = name;
-        _messages = new List<ReadableMessage>();
+        _messages = new List<UserMessage>();
     }
 
     public string Name { get; }
 
     public void AddMessage(IMessage message)
     {
-        _messages.Add(new ReadableMessage(message));
+        _messages.Add(new UserMessage(message));
     }
 
     public bool IsMessageRead(Guid messageId)
     {
-        ReadableMessage? message = FindMessage(messageId);
+        UserMessage? message = FindMessage(messageId);
         if (message is null)
         {
             return false;
@@ -32,7 +32,7 @@ public class User
 
     public MessageResult ReadMessage(Guid messageId)
     {
-        ReadableMessage? message = FindMessage(messageId);
+        UserMessage? message = FindMessage(messageId);
         if (message is null)
         {
             return new MessageResult.MessageNotFound();
@@ -47,7 +47,7 @@ public class User
         return new MessageResult.Success();
     }
 
-    private ReadableMessage? FindMessage(Guid messageId)
+    private UserMessage? FindMessage(Guid messageId)
     {
         return _messages.Find(mes => mes.Id == messageId);
     }

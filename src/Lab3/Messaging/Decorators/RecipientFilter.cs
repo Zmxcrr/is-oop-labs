@@ -1,22 +1,23 @@
+using Itmo.ObjectOrientedProgramming.Lab3.Messaging.Decorators.Filters;
 using Itmo.ObjectOrientedProgramming.Lab3.Messaging.Messages;
 using Itmo.ObjectOrientedProgramming.Lab3.Messaging.Recipients;
 
 namespace Itmo.ObjectOrientedProgramming.Lab3.Messaging.Decorators;
 
-public class RecipientImportanceFilter : IRecipient
+public class RecipientFilter : IRecipient
 {
     private readonly IRecipient _recipient;
-    private readonly MessageImportance _minimumImportanceValue;
+    private readonly IMessageFilter _messageFilter;
 
-    public RecipientImportanceFilter(IRecipient recipient, MessageImportance minimumImportanceValue)
+    public RecipientFilter(IRecipient recipient, IMessageFilter messageFilter)
     {
         _recipient = recipient;
-        _minimumImportanceValue = minimumImportanceValue;
+        _messageFilter = messageFilter;
     }
 
     public void ReceiveMessage(IMessage message)
     {
-        if (message.Importance >= _minimumImportanceValue)
+        if (_messageFilter.IsFulfillsCondition(message))
             _recipient.ReceiveMessage(message);
     }
 }

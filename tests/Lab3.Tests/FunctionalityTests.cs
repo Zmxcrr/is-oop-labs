@@ -1,10 +1,11 @@
+using Itmo.ObjectOrientedProgramming.Lab3.Messaging.Decorators.Filters;
 using Itmo.ObjectOrientedProgramming.Lab3.Messaging.Extensions;
 using Itmo.ObjectOrientedProgramming.Lab3.Messaging.Messages;
 using Itmo.ObjectOrientedProgramming.Lab3.Messaging.Recipients;
 using Itmo.ObjectOrientedProgramming.Lab3.Models;
-using Itmo.ObjectOrientedProgramming.Lab3.Models.Displays.DisplayDrivers;
 using Itmo.ObjectOrientedProgramming.Lab3.Models.Loggers;
 using Itmo.ObjectOrientedProgramming.Lab3.Models.Messengers;
+using Itmo.ObjectOrientedProgramming.Lab3.Models.Messengers.Printer;
 using NSubstitute;
 using Xunit;
 
@@ -15,9 +16,9 @@ public class FunctionalityTests
     [Fact]
     public void MessageBelowImportanceFilter_ShouldNotBeDelivered()
     {
-        const MessageImportance recipientSeverityLevel = MessageImportance.Avg;
+        IMessageFilter messageFilter = Substitute.For<IMessageFilter>();
         IRecipient? recipient = Substitute.For<IRecipient>();
-        IRecipient recipientFilter = recipient.WithFilter(recipientSeverityLevel);
+        IRecipient recipientFilter = recipient.WithFilter(messageFilter);
         var topic = new Topic(recipientFilter, "TestTopic");
 
         var message = new Message()
@@ -56,8 +57,8 @@ public class FunctionalityTests
     [Fact]
     public void MessengerRecipient_WhenReceivingMessage_ShouldWriteMessage()
     {
-        IDisplayDriver? driver = Substitute.For<IDisplayDriver>();
-        var messenger = new Messenger(driver);
+        IMessengerPrinter? printer = Substitute.For<IMessengerPrinter>();
+        var messenger = new Messenger(printer);
         IRecipient recipient = new RecipientMessenger(messenger);
         var topic = new Topic(recipient, "TestTopic");
 
@@ -80,7 +81,7 @@ public class FunctionalityTests
         string expectedOutput1 = $"[Messenger]: {message1.Content})";
         string expectedOutput2 = $"[Messenger]: {message2.Content})";
 
-        driver.Received(1).Write(expectedOutput1);
-        driver.Received(1).Write(expectedOutput2);
+        printer.Received(1).Print(expectedOutput1);
+        printer.Received(1).Print(expectedOutput2);
     }
 }

@@ -1,18 +1,18 @@
-using Itmo.ObjectOrientedProgramming.Lab3.Models.Displays.DisplayDrivers;
+using Itmo.ObjectOrientedProgramming.Lab3.Models.Messengers.Printer;
 
 namespace Itmo.ObjectOrientedProgramming.Lab3.Models.Messengers;
 
 public class Messenger : IMessenger
 {
-    private readonly IDisplayDriver _driver;
+    private readonly IMessengerPrinter _printer;
 
-    public Messenger(IDisplayDriver driver)
+    public Messenger(IMessengerPrinter printer)
     {
-        _driver = driver;
+        _printer = printer;
     }
 
     public void Print(string text)
     {
-        _driver.Write($"[Messenger]: {text})");
+        _printer.Print($"[Messenger]: {text})");
     }
 }

@@ -1,6 +1,6 @@
 namespace Itmo.ObjectOrientedProgramming.Lab3.Messaging.Messages;
 
-public class ReadableMessage
+public class UserMessage
 {
     private readonly IMessage _message;
 
@@ -14,7 +14,7 @@ public class ReadableMessage
 
     public MessageImportance Importance => _message.Importance;
 
-    public ReadableMessage(IMessage message)
+    public UserMessage(IMessage message)
     {
         _message = message;
         Status = MessageStatus.Unread;
