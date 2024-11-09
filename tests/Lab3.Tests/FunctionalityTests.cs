@@ -84,4 +84,29 @@ public class FunctionalityTests
         printer.Received(1).Print(expectedOutput1);
         printer.Received(1).Print(expectedOutput2);
     }
+
+    [Fact]
+    public void UserWithFilteredAndUnfilteredRecipients_WhenReceivingLowImportanceMessage_ShouldReceiveOnce()
+    {
+        var user = new User("TestUser");
+        IMessageFilter messageFilter = Substitute.For<IMessageFilter>();
+        var recipient = new RecipientUser(user);
+        IRecipient recipientWithFilter = new RecipientUser(user).WithFilter(messageFilter);
+
+        var message = new Message()
+        {
+            Title = "TestTitle",
+            Content = "TestContent",
+            Importance = MessageImportance.Min,
+        };
+
+        recipientWithFilter.ReceiveMessage(message);
+        MessageResult messageResultForRecepientWithFilter = user.ReadMessage(message.Id);
+        Assert.IsType<MessageResult.MessageNotFound>(messageResultForRecepientWithFilter);
+
+        recipient.ReceiveMessage(message);
+
+        MessageResult messageResultForRecepientWithoutFilter = user.ReadMessage(message.Id);
+        Assert.IsType<MessageResult.Success>(messageResultForRecepientWithoutFilter);
+    }
 }

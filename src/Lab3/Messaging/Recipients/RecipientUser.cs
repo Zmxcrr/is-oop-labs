@@ -14,6 +14,6 @@ public class RecipientUser : IRecipient
 
     public void ReceiveMessage(IMessage message)
     {
-        _user.AddMessage(message);
+        _user.AddMessage(new UserMessage(message));
     }
 }

@@ -14,9 +14,9 @@ public class User
 
     public string Name { get; }
 
-    public void AddMessage(IMessage message)
+    public void AddMessage(UserMessage message)
     {
-        _messages.Add(new UserMessage(message));
+        _messages.Add(message);
     }
 
     public bool IsMessageRead(Guid messageId)
