@@ -4,13 +4,13 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.Base.Handlers;
 
 public class OperationNameHandler : ICommandPartHandler
 {
-    private readonly string _expectedName;
+    private readonly string _expectedToken;
 
-    private protected ICommandPartHandler? Next { get; private set; }
+    private ICommandPartHandler? Next { get; set; }
 
     public OperationNameHandler(string expected)
     {
-        _expectedName = expected;
+        _expectedToken = expected;
     }
 
     public ICommandPartHandler SetNext(ICommandPartHandler nextHandler)
@@ -24,9 +24,9 @@ public class OperationNameHandler : ICommandPartHandler
 
     public CommandParseResult Handle(IEnumerator<string> iterator)
     {
-        if (!iterator.MoveNext() || !iterator.Current.Equals(_expectedName, StringComparison.OrdinalIgnoreCase))
+        if (!iterator.MoveNext() || !iterator.Current.Equals(_expectedToken, StringComparison.OrdinalIgnoreCase))
             return new CommandParseResult.UnknownCommand();
 
-        return Next?.Handle(iterator) ?? new CommandParseResult.WrongSyntax("Incomplete command");
+        return Next is null ? new CommandParseResult.WrongSyntax("incorrect Format") : Next.Handle(iterator);
     }
 }

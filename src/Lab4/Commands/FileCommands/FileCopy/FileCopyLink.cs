@@ -7,7 +7,6 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.FileCommands.FileCopy;
 public class FileCopyLink : CommandChainLinkBase
 {
     private readonly FileCopyCommandBuilder _builder;
-    private ICommandPartHandler? _handlers;
 
     public FileCopyLink(FileCopyCommandBuilder builder)
     {
@@ -16,14 +15,20 @@ public class FileCopyLink : CommandChainLinkBase
 
     public override CommandParseResult Handle(IEnumerable<string> tokens)
     {
-        IEnumerator<string> iterator = tokens.GetEnumerator();
+        using IEnumerator<string> iterator = tokens.GetEnumerator();
         FileCopyCommandBuilder builder = _builder.Reset();
 
-        _handlers = new OperationNameHandler("file")
-            .SetNext(new OperationNameHandler("copy"))
-            .SetNext(new PathHandler(builder))
-            .SetNext(new DestinationPathHandler(builder));
+        var tryParseOperationName = new OperationNameHandler("file");
+        if (tryParseOperationName.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
 
-        return _handlers.Handle(iterator);
+        var tryParseOperationType = new OperationNameHandler("copy");
+        if (tryParseOperationType.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
+
+        ICommandPartHandler handlers = new PathHandler(builder)
+            .SetNext(new DestinationCopyPathHandler(builder));
+
+        return handlers.Handle(iterator);
     }
 }

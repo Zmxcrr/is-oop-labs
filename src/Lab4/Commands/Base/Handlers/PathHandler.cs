@@ -11,16 +11,7 @@ public class PathHandler : CommandPartHandler
     {
         if (!iterator.MoveNext())
             return new CommandParseResult.WrongSyntax("Path to file is missing");
-
         Builder.SetPathToFile(iterator.Current);
-
-        if (Next is not null)
-        {
-            while (iterator.MoveNext())
-            {
-                return new CommandParseResult.WrongSyntax($"Unknown token {iterator.Current}");
-            }
-        }
 
         return Next?.Handle(iterator) ?? GetBuildResult();
     }

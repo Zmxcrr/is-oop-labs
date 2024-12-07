@@ -7,7 +7,6 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.TreeCommands.TreeGoto;
 public class TreeGotoLink : CommandChainLinkBase
 {
     private readonly TreeGotoCommandBuilder _builder;
-    private ICommandPartHandler? _handlers;
 
     public TreeGotoLink(TreeGotoCommandBuilder builder)
     {
@@ -16,13 +15,19 @@ public class TreeGotoLink : CommandChainLinkBase
 
     public override CommandParseResult Handle(IEnumerable<string> tokens)
     {
-        IEnumerator<string> iterator = tokens.GetEnumerator();
+        using IEnumerator<string> iterator = tokens.GetEnumerator();
         var builder = (TreeGotoCommandBuilder)_builder.Reset();
 
-        _handlers = new OperationNameHandler("tree")
-            .SetNext(new OperationNameHandler("goto"))
-            .SetNext(new PathHandler(builder));
+        var tryParseOperationName = new OperationNameHandler("tree");
+        if (tryParseOperationName.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
 
-        return _handlers.Handle(iterator);
+        var tryParseOperationType = new OperationNameHandler("goto");
+        if (tryParseOperationType.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
+
+        var handlers = new PathHandler(builder);
+
+        return handlers.Handle(iterator);
     }
 }

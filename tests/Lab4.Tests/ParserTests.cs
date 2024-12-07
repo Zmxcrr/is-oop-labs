@@ -30,13 +30,13 @@ public class ParserTests
     {
         _commandChain = new ConnectionLink(new ConnectCommandBuilder())
             .SetNext(new DisconnectLink(new DisconnectCommandBuilder()))
-            .SetNext(new TreeGotoLink(new TreeGotoCommandBuilder()))
-            .SetNext(new TreeListLink(new TreeListCommandBuilder()))
-            .SetNext(new FileShowLink(new FileShowCommandBuilder()))
-            .SetNext(new FileMoveLink(new FileMoveCommandBuilder()))
-            .SetNext(new FileCopyLink(new FileCopyCommandBuilder()))
             .SetNext(new FileDeleteLink(new FileDeleteCommandBuilder()))
-            .SetNext(new FileRenameLink(new FileRenameCommandBuilder()));
+            .SetNext(new FileCopyLink(new FileCopyCommandBuilder()))
+            .SetNext(new FileMoveLink(new FileMoveCommandBuilder()))
+            .SetNext(new FileShowLink(new FileShowCommandBuilder()))
+            .SetNext(new FileRenameLink(new FileRenameCommandBuilder()))
+            .SetNext(new TreeGotoLink(new TreeGotoCommandBuilder()))
+            .SetNext(new TreeListLink(new TreeListCommandBuilder()));
     }
 
     public static TheoryData<string, ICommand> CommandTestCases => new()
@@ -66,7 +66,7 @@ public class ParserTests
             new FileRenameCommand($"{TestPath}{TestFile}", "NewName.txt")
         },
         {
-            $"file show {TestPath}{TestFile}",
+            $"file show {TestPath}{TestFile} -m local",
             new FileShowCommand($"{TestPath}{TestFile}", new ConsoleFileOutput())
         },
         {

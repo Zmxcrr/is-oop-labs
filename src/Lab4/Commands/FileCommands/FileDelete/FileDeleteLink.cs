@@ -7,7 +7,6 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.FileCommands.FileDelete;
 public class FileDeleteLink : CommandChainLinkBase
 {
     private readonly FileDeleteCommandBuilder _builder;
-    private ICommandPartHandler? _handlers;
 
     public FileDeleteLink(FileDeleteCommandBuilder builder)
     {
@@ -19,10 +18,16 @@ public class FileDeleteLink : CommandChainLinkBase
         using IEnumerator<string> iterator = tokens.GetEnumerator();
         var builder = (FileDeleteCommandBuilder)_builder.Reset();
 
-        _handlers = new OperationNameHandler("file")
-            .SetNext(new OperationNameHandler("delete"))
-            .SetNext(new PathHandler(builder));
+        var tryParseOperationName = new OperationNameHandler("file");
+        if (tryParseOperationName.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
 
-        return _handlers.Handle(iterator);
+        var tryParseOperationType = new OperationNameHandler("delete");
+        if (tryParseOperationType.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
+
+        var handlers = new PathHandler(builder);
+
+        return handlers.Handle(iterator);
     }
 }

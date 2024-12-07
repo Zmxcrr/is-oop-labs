@@ -4,9 +4,9 @@ using Itmo.ObjectOrientedProgramming.Lab4.FileSystemFiles.Results;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.Base.Handlers;
 
-public class DestinationPathHandler : CommandPartHandler
+public class DestinationCopyPathHandler : CommandPartHandler
 {
-    protected internal DestinationPathHandler(BaseCommandBuilder builder) : base(builder) { }
+    protected internal DestinationCopyPathHandler(BaseCommandBuilder builder) : base(builder) { }
 
     public override CommandParseResult Handle(IEnumerator<string> iterator)
     {

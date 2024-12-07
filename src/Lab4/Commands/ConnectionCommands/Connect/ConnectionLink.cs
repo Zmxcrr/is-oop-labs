@@ -7,7 +7,6 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.ConnectionCommands.Connec
 public class ConnectionLink : CommandChainLinkBase
 {
     private readonly ConnectCommandBuilder _builder;
-    private ICommandPartHandler? _handlers;
 
     public ConnectionLink(ConnectCommandBuilder builder)
     {
@@ -19,10 +18,13 @@ public class ConnectionLink : CommandChainLinkBase
         using IEnumerator<string> iterator = tokens.GetEnumerator();
         ConnectCommandBuilder builder = _builder.Reset();
 
-        _handlers = new OperationNameHandler("connect")
-            .SetNext(new PathHandler(builder))
+        var tryParseOperationName = new OperationNameHandler("connect");
+        if (tryParseOperationName.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
+
+        ICommandPartHandler handlers = new PathHandler(builder)
             .SetNext(new ConnectModeHandler(builder));
 
-        return _handlers.Handle(iterator);
+        return handlers.Handle(iterator);
     }
 }

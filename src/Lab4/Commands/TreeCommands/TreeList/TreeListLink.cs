@@ -7,7 +7,6 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.TreeCommands.TreeList;
 public class TreeListLink : CommandChainLinkBase
 {
     private readonly TreeListCommandBuilder _builder;
-    private ICommandPartHandler? _handlers;
 
     public TreeListLink(TreeListCommandBuilder builder)
     {
@@ -19,10 +18,16 @@ public class TreeListLink : CommandChainLinkBase
         IEnumerator<string> iterator = tokens.GetEnumerator();
         TreeListCommandBuilder builder = _builder.Reset();
 
-        _handlers = new OperationNameHandler("tree")
-            .SetNext(new OperationNameHandler("goto"))
-            .SetNext(new TreeListDepthHandler(builder));
+        var tryParseOperationName = new OperationNameHandler("tree");
+        if (tryParseOperationName.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
 
-        return _handlers.Handle(iterator);
+        var tryParseOperationType = new OperationNameHandler("list");
+        if (tryParseOperationType.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
+
+        var handlers = new TreeListDepthHandler(builder);
+
+        return handlers.Handle(iterator);
     }
 }

@@ -33,12 +33,27 @@ public class TreeListDepthHandler : ICommandPartHandler
                     return new CommandParseResult.WrongSyntax($"Flag {flag} parameter missing");
 
                 if (int.TryParse(iterator.Current, out int value))
+                {
                     _builder.SetDepth(value);
+                    return _next?.Handle(iterator) ?? GetBuildResult();
+                }
                 else
+                {
                     return new CommandParseResult.WrongSyntax($"Integer value expected as {flag} parameter");
+                }
             }
         }
 
         return new CommandParseResult.WrongSyntax($"Flag parameter missing");
+    }
+
+    protected CommandParseResult GetBuildResult()
+    {
+        return _builder.Build() switch
+        {
+            CommandBuildResult.Success success => new CommandParseResult.Success(success.Command),
+            CommandBuildResult.Fail fail => new CommandParseResult.WrongSyntax(fail.ErrorMessage),
+            _ => throw new ArgumentException("Unexpected case"),
+        };
     }
 }

@@ -4,5 +4,5 @@ public abstract record CommandExecutionResult
 {
     public sealed record Success(string Message) : CommandExecutionResult;
 
-    public sealed record Fail(string ErrorMessage) : CommandExecutionResult;
+    public sealed record Fail(string Message) : CommandExecutionResult;
 }

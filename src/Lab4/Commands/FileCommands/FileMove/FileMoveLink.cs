@@ -7,7 +7,6 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.FileCommands.FileMove;
 public class FileMoveLink : CommandChainLinkBase
 {
     private readonly FileMoveCommandBuilder _builder;
-    private ICommandPartHandler? _handlers;
 
     public FileMoveLink(FileMoveCommandBuilder builder)
     {
@@ -16,14 +15,20 @@ public class FileMoveLink : CommandChainLinkBase
 
     public override CommandParseResult Handle(IEnumerable<string> tokens)
     {
-        IEnumerator<string> iterator = tokens.GetEnumerator();
+        using IEnumerator<string> iterator = tokens.GetEnumerator();
         FileMoveCommandBuilder builder = _builder.Reset();
 
-        _handlers = new OperationNameHandler("file")
-            .SetNext(new OperationNameHandler("move"))
-            .SetNext(new PathHandler(builder))
-            .SetNext(new DestinationPathHandler(builder));
+        var tryParseOperationName = new OperationNameHandler("file");
+        if (tryParseOperationName.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
 
-        return _handlers.Handle(iterator);
+        var tryParseOperationType = new OperationNameHandler("move");
+        if (tryParseOperationType.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
+
+        ICommandPartHandler handlers = new PathHandler(builder)
+            .SetNext(new DestinationMovePathHandler(builder));
+
+        return handlers.Handle(iterator);
     }
 }

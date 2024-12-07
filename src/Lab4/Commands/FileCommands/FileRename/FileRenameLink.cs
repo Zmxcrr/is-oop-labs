@@ -7,7 +7,6 @@ namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.FileCommands.FileRename;
 public class FileRenameLink : CommandChainLinkBase
 {
     private readonly FileRenameCommandBuilder _builder;
-    private ICommandPartHandler? _handlers;
 
     public FileRenameLink(FileRenameCommandBuilder builder)
     {
@@ -16,14 +15,20 @@ public class FileRenameLink : CommandChainLinkBase
 
     public override CommandParseResult Handle(IEnumerable<string> tokens)
     {
-        IEnumerator<string> iterator = tokens.GetEnumerator();
+        using IEnumerator<string> iterator = tokens.GetEnumerator();
         FileRenameCommandBuilder builder = _builder.Reset();
 
-        _handlers = new OperationNameHandler("File")
-            .SetNext(new OperationNameHandler("rename"))
-            .SetNext(new PathHandler(builder))
+        var tryParseOperationName = new OperationNameHandler("file");
+        if (tryParseOperationName.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
+
+        var tryParseOperationType = new OperationNameHandler("rename");
+        if (tryParseOperationType.Handle(iterator) is CommandParseResult.UnknownCommand)
+            return base.Handle(tokens);
+
+        ICommandPartHandler handlers = new PathHandler(builder)
             .SetNext(new FileNameHandler(builder));
 
-        return _handlers.Handle(iterator);
+        return handlers.Handle(iterator);
     }
 }
