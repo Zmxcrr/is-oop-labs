@@ -1,8 +1,9 @@
 using Itmo.ObjectOrientedProgramming.Lab4.Commands.Base.Interfaces;
+using Itmo.ObjectOrientedProgramming.Lab4.Commands.TreeCommands.TreeList.Additional;
+using Itmo.ObjectOrientedProgramming.Lab4.Commands.TreeCommands.TreeList.Additional.Items;
 using Itmo.ObjectOrientedProgramming.Lab4.FileSystemFiles;
 using Itmo.ObjectOrientedProgramming.Lab4.FileSystemFiles.Results;
 using Itmo.ObjectOrientedProgramming.Lab4.FileSystemFiles.Utils;
-using System.Text;
 
 namespace Itmo.ObjectOrientedProgramming.Lab4.Commands.TreeCommands.TreeList;
 
@@ -25,52 +26,35 @@ public class TreeListCommand : ICommand
 
     public CommandExecutionResult Execute(FileSystemContext context)
     {
-        var builder = new StringBuilder();
+        DirectoryItem rootDirectory = ConstructFileSystemTree(context.FileSystem.AbsolutePath + context.RelativePath, context);
 
-        ConstructFileSystemTree(context.FileSystem.AbsolutePath + context.RelativePath);
+        var visitor = new TreeViewVisitor(_depth, _verticalSymbol, _horizontalSymbol, _crossSymbol, _cornerSymbol);
+        rootDirectory.Accept(visitor);
 
-        return new CommandExecutionResult.Success(builder.ToString());
+        return new CommandExecutionResult.Success(visitor.GetResult());
 
-        void ConstructFileSystemTree(string path, string indent = "", int depth = 0)
+        DirectoryItem ConstructFileSystemTree(string path, FileSystemContext context)
         {
-            if (depth >= _depth)
-                return;
+            var currentDir = new DirectoryItem(Path.GetFileName(path), path);
 
             FileSystemOperationResult operationResult = context.FileSystem.DirectoryDriver.GetDirectoryItems(path);
             if (operationResult is not FileSystemOperationResult.Success<IEnumerable<FileSystemItem>> list)
-                return;
+                return currentDir;
 
-            var items = list.Result.ToList();
-            foreach (FileSystemItem item in items.Take(items.Count - 1))
+            foreach (FileSystemItem item in list.Result)
             {
-                builder
-                    .Append(indent)
-                    .Append(_crossSymbol)
-                    .Append(_horizontalSymbol)
-                    .Append(_horizontalSymbol)
-                    .Append(' ')
-                    .Append(item.Name)
-                    .Append('\n');
-
                 if (item.IsDirectory)
-                    ConstructFileSystemTree(item.Path, indent + _verticalSymbol + "   ", depth + 1);
+                {
+                    DirectoryItem subDir = ConstructFileSystemTree(item.Path, context);
+                    currentDir.AddChild(subDir);
+                }
+                else
+                {
+                    currentDir.AddChild(new FileItem(item.Name, item.Path));
+                }
             }
 
-            FileSystemItem? lastItem = items.LastOrDefault();
-            if (lastItem is not null)
-            {
-                builder
-                    .Append(indent)
-                    .Append(_cornerSymbol)
-                    .Append(_horizontalSymbol)
-                    .Append(_horizontalSymbol)
-                    .Append(' ')
-                    .Append(lastItem.Name)
-                    .Append('\n');
-
-                if (lastItem.IsDirectory)
-                    ConstructFileSystemTree(lastItem.Path, indent + "    ", depth + 1);
-            }
+            return currentDir;
         }
     }
 }
