@@ -7,9 +7,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Application\Lab5.Application\Lab5.Application.csproj" />
-        <ProjectReference Include="..\Infrastructure\Lab5.Infrastructure.DataAccess\Lab5.Infrastructure.DataAccess.csproj" />
-        <ProjectReference Include="..\Presentation\Lab5.Presentation.Console\Lab5.Presentation.Console.csproj" />
+        <ProjectReference Include="Application\Lab5.Application\Lab5.Application.csproj" />
+        <ProjectReference Include="Infrastructure\Lab5.Infrastructure.DataAccess\Lab5.Infrastructure.DataAccess.csproj" />
+        <ProjectReference Include="Presentation\Lab5.Presentation.Console\Lab5.Presentation.Console.csproj" />
     </ItemGroup>
 
     <ItemGroup>
