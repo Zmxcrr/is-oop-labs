@@ -1,0 +1,8 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <ItemGroup>
+        <PackageReference Include="Itmo.Dev.Platform.Postgres" Version="1.1.174" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\Application\Lab5.Application.Abstractions\Lab5.Application.Abstractions.csproj" />
+    </ItemGroup>
+</Project>
