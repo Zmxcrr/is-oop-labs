@@ -11,7 +11,7 @@ public class ScenarioRunner
         _providers = providers;
     }
 
-    public void Run()
+    public bool Run()
     {
         IEnumerable<IScenario> scenarios = GetScenarios();
 
@@ -21,7 +21,7 @@ public class ScenarioRunner
             .UseConverter(x => x.Name);
 
         IScenario scenario = AnsiConsole.Prompt(selector);
-        scenario.Run();
+        return scenario.Run();
     }
 
     private IEnumerable<IScenario> GetScenarios()
